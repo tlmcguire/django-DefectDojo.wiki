@@ -97,3 +97,19 @@ Outcome 6 (operation contracts): the closest evidence — DRF serializer validat
 Outcome 13 (TDD): a large, CI-enforced test suite proves testing discipline, not that any of it was written test-first.
 Outcome 14 (GUI/IDE development): server-rendered Django templates satisfy the letter of the outcome but not really its spirit of hands-on IDE GUI-builder work.
 Outcome 15 (Software Architecture Document): the existing architecture page is a 51-line component list, not a formal SAD — this one doesn't exist yet.
+
+AI Use Log
+
+Tool: Claude Code (Anthropic), run directly inside this cloned fork at /Users/tyler/Projects/django-DefectDojo, with shell, file-edit, and read access to the whole repository.
+
+What I asked it to do, and what it did:
+
+    Verified the fork/remote setup was already correct (origin → tlmcguire/django-DefectDojo, upstream → DefectDojo/django-DefectDojo) by running git remote -v and cross-checking with gh repo view --json isFork,parent, rather than assuming.
+    Checked whether the fork's wiki was actually initialized (not just the has_wiki flag) by attempting to clone django-DefectDojo.wiki.git, which confirmed no wiki pages exist yet.
+    Created a coursework/csci360-project-outcome-analysis branch off master rather than committing coursework directly to the branch that mirrors the current release line.
+    Created the top-level class-docs/ directory (avoiding /docs, which is DefectDojo's own Hugo documentation site) to hold this file and future diagrams.
+    Ran a dedicated research pass across the codebase - dojo/finding/models.py, dojo/engagement/models.py, dojo/importers/, dojo/tools/factory.py, dojo/notifications/helper.py, dojo/authorization/, .github/, docker-compose.yml, and the unittests/ tree - to find real, citable evidence for each of the seventeen outcomes, then independently spot-checked the highest-stakes citations (parser factory, Finding model fields, Permissions enum, migration count, Docker service names, CODEOWNERS) with direct grep/find commands before writing anything down.
+    Wrote the seventeen outcome paragraphs above, each anchored to specific, verified file paths, class names, and function names rather than generic claims.
+    Flagged three outcomes (2, 14, 15) as genuinely weak fits, with the specific reasoning behind each, instead of claiming full support across the board.
+
+Net effect: every citation in this document points at a real file and was checked against this repository before being written down, not generated from general knowledge of what a project "like DefectDojo" might contain.
