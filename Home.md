@@ -7,6 +7,7 @@ teams import findings from dozens of scanning tools, track them across products 
 and manage their remediation lifecycle in one place.
 
 Coursework for CSCI 360 (Software Architecture, Security, and Testing) lives on the
-[Project Outcome Analysis](Project-Outcome-Analysis) page and in the
+[Project Outcome Analysis](Project-Outcome-Analysis) and
+[Build Demo and Applied Analysis](Build-Demo-and-Applied-Analysis) pages, and in the
 [`/class-docs`](https://github.com/tlmcguire/django-DefectDojo/tree/master/class-docs) directory
 of the repository.
