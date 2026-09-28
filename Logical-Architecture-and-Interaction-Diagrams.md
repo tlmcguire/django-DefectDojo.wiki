@@ -1,5 +1,3 @@
-# Logical Architecture and Interaction Diagrams
-
 CSCI 360: Software Architecture, Security, and Testing | Fall 2026 - Tyler McGuire
 
 Prepared with Claude Code (Anthropic), run directly inside the local clone of this fork on
