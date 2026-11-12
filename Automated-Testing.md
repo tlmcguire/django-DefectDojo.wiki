@@ -1,5 +1,7 @@
 CSCI 360: Software Architecture, Security, and Testing | Fall 2026 - Tyler McGuire
 
+Upstream had 1k commits since September.
+
 **Commits** (all in my fork, branch `coursework/a7-tdd`)
 
 - A7-Tests: [`5eca654`](https://github.com/tlmcguire/django-DefectDojo/commit/5eca654d2f2a7f00309d8d9852f144c4fd9e0d6b) - Characterize finding grouping, sanitize_severity and AutoCreateContextManager
