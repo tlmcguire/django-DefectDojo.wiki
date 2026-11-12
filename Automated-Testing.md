@@ -1,6 +1,6 @@
 # A7: Automated Testing
 
-CSCI 360 | Tyler McGuire | Updated November 11, 2026
+CSCI 360 | Tyler McGuire | Updated November 12, 2026
 
 This page records my original Red, Green, Refactor experiment and verifies it after merging the latest DefectDojo upstream code. The original before/after coverage reports measure the same November 6 revision. The post-merge report measures a substantially newer codebase, so its higher percentage is **not** an A7 improvement.
 
@@ -64,31 +64,63 @@ The original baseline and after reports were run on macOS rather than Docker. Th
 
 ## Two-minute class demo
 
-**Before class, start Docker Desktop and the app.** Run these from the repository root. The first build can take several minutes, so do it ahead of time.
+### Before class
+
+Start Docker Desktop and the development stack from the repository root. The first build can take several minutes, so start it before class.
 
 ```bash
 open /Applications/Docker.app
-docker info >/dev/null
+docker info
 ./docker/setEnv.sh dev
 docker compose up -d --build nginx
 curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:8080/login
 open http://localhost:8080/login
 ```
 
-The `curl` command should print `200`; I verified that on the current branch. Dev-mode credentials are `admin` / `admin`. If Docker is still starting, repeat `docker info` before continuing.
+The `curl` command should print `200`; I verified that on the current branch. Dev-mode credentials are `admin` / `admin`. If Docker is still starting, wait for `docker info` to succeed before continuing.
 
-**During the demo:**
+### What to show and say
 
-1. Show the [red commit](https://github.com/tlmcguire/django-DefectDojo/commit/65638550296301040d1cd5fc29012dd99127dfc8) and its captured failure: the skipped count was expected to be 1 and was 0.
-2. Show the [green commit](https://github.com/tlmcguire/django-DefectDojo/commit/aad7f9f39d4468b296f1d64c96132cc8c72c21c1), then run the current regression test:
+**1. Red: show that the test catches a specific bug (about 30 seconds).**
 
-   ```bash
-   ./run-unittest.sh --test-case unittests.test_finding_helper_grouping.TestGroupFindingsBy.test_groupFindingsBy_whenASkippedFindingComesBeforeOneThatCreatesAGroup_stillCountsTheSkippedFinding
-   ```
+Open the [red commit](https://github.com/tlmcguire/django-DefectDojo/commit/65638550296301040d1cd5fc29012dd99127dfc8) and show the new test. Explain the setup: an already-grouped finding is processed first, then a later finding creates a group. The function should report that one finding was skipped.
 
-   I verified that this prints `Ran 1 test` and `OK`.
+The test output recorded for Red was:
 
-3. Show one test from the [characterization commit](https://github.com/tlmcguire/django-DefectDojo/commit/5eca654d2f2a7f00309d8d9852f144c4fd9e0d6b). Explain the hidden database or current-user dependency.
-4. Say what the assistant got wrong: it predicted the empty-component behavior incorrectly, and only executing the test exposed the real behavior.
+```text
+Tuples differ: (1, 1, 1) != (1, 0, 1)
+```
 
-For a terminal-only view of the commits, use `git show 6563855`, `git show aad7f9f`, and `git show 240f216`. The full-suite result and per-file coverage are linked above; do not start the 8,770-test run during the two-minute demo.
+Explain the tuple in plain terms: the group and creation counts are right, but the skipped count is zero when it should be one. The opposite ordering passes, which shows why the bug depended on input order.
+
+**2. Green: show the smallest fix and rerun the regression test (about 35 seconds).**
+
+Open the [green commit](https://github.com/tlmcguire/django-DefectDojo/commit/aad7f9f39d4468b296f1d64c96132cc8c72c21c1). Point to the change: the skipped count returned by `create_finding_group` now goes into a separate variable, `not_added`, and is added to the running total. This keeps the earlier skipped count instead of overwriting it.
+
+Run the test on the current branch:
+
+```bash
+./run-unittest.sh --test-case unittests.test_finding_helper_grouping.TestGroupFindingsBy.test_groupFindingsBy_whenASkippedFindingComesBeforeOneThatCreatesAGroup_stillCountsTheSkippedFinding
+```
+
+I verified it prints `Ran 1 test` and `OK`.
+
+**3. Characterization: show one test and explain what made it hard to test (about 35 seconds).**
+
+Open the [A7-Tests commit](https://github.com/tlmcguire/django-DefectDojo/commit/5eca654d2f2a7f00309d8d9852f144c4fd9e0d6b) and choose one test from `TestSanitizeSeverity` or `AutoCreateContextManager`. Explain the observable behavior the test pins down. For example, the severity tests check both the normalized severity and its numerical severity, not just that the method returned.
+
+Then connect one setup obstacle to design: `AutoCreateContextManager` needs real database objects and some paths need locking, while finding-group creation reads the current user through `crum`. The test uses real Django models where persistence is part of the behavior; passing the current user explicitly would make the dependency clearer.
+
+**4. What the assistant got wrong (about 20 seconds).**
+
+Say that the assistant once predicted an empty component name would become `None`, but the real `Finding` save path stored it as `None` before grouping, so the test idea did not match the actual path. In the post-merge refresh, code inspection also missed a stale error-message assertion; running the tests exposed it. The point is to trust observed behavior and test output over a plausible explanation.
+
+For a terminal view of the commit sequence, use:
+
+```bash
+git show 6563855
+git show aad7f9f
+git show 240f216
+```
+
+The current full-suite result and per-file coverage are linked above. Do not start the 8,770-test coverage run during the two-minute demo.
